@@ -41,6 +41,25 @@ const notes = (await getCollection('notes')).filter((n) => !n.data.draft);
         {data.title}
       </h1>
       {data.summary && <p class="mt-4 text-base leading-relaxed text-muted">{data.summary}</p>}
+      {data.links && data.links.length > 0 && (
+        <div class="mt-5 flex flex-wrap gap-3">
+          {data.links.map((lnk, idx) => (
+            <a
+              href={lnk.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class:list={[
+                'inline-flex items-center gap-1.5 rounded px-4 py-2 font-mono text-xs font-semibold transition-colors',
+                idx === 0
+                  ? 'bg-accent text-white hover:opacity-90'
+                  : 'border border-border bg-elevated text-ink hover:border-accent hover:text-accent',
+              ]}
+            >
+              {lnk.label} &nearr;
+            </a>
+          ))}
+        </div>
+      )}
     </header>
 
     <div class="mt-8 space-y-8 text-base leading-relaxed text-ink">
