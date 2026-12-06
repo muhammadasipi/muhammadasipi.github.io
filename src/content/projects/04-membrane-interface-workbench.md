@@ -1,14 +1,14 @@
 ---
-title: "Membrane & Interface Characterization Workbench (Porometer 3G × FAMAS × LEP)"
-titleId: "Workbench Karakterisasi Membran & Antarmuka (Porometer 3G × FAMAS × LEP)"
+title: "Membrane & Interface Characterization Workbench (WCA × LEP × CFP)"
+titleId: "Workbench Karakterisasi Membran & Antarmuka (WCA × LEP × CFP)"
 order: 4
 status: "completed"
-summary: "Offline-first scientific web suite and AI agent skills unifying Quantachrome Porometer 3G capillary flow porometry, Kyowa FAMAS contact angle / surface free energy analysis, and Franken Liquid Entry Pressure (LEP) tri-correlation."
-problem: "Membrane characterization workflows (pore size distribution, surface wettability/SFE, and liquid entry pressure) are typically fragmented across legacy Windows instrument software, manual spreadsheets, and disconnected equations, making cross-instrument validation and error diagnosis slow."
-methods: "Built a zero-dependency client-side workbench (HTML/CSS/JS + SVG) and three modular Python/Markdown AI skills implementing the Washburn equation with LOWESS smoothing and 2nd-derivative bubble point detection, six FAMAS SFE models (OWRK, Owens–Wendt, Wu, Kitazaki–Hata, Acid–Base, Zisman) with standardized determinant (det') and non-negative least squares optimization, and Franken LEP tri-correlation with IAPWS water thermal derating."
-results: "Delivers 5 integrated modules: (1) Porometer 3G curve analyzer with Section H.2 diagnostics, (2) FAMAS SFE & wetting studio with direct (γ, θ) bridge to Washburn pore sizing, (3) LEP parity, iso-LEP design map, and Pearson correlation matrix, (4) Pre-Run SOP & hardware setup wizard, and (5) real-time CFP and LEP breakthrough simulators."
-limitations: "Client-side calculations assume cylindrical throat geometry (Washburn) and uniform pore-wall chemistry (Franken B factor); experimental validation on specific membrane batches remains required before publishing."
-nextSteps: "Add native binary parser support for 3GWin (*.por, *.prm) and FAMAS raw export files from lab instruments."
+summary: "Offline-first scientific web suite and modular AI agent skills unifying Water Contact Angle / Surface Free Energy (WCA & SFE), Liquid Entry Pressure (LEP), Capillary Flow Porometry (CFP), and tri-instrument correlation in a single sequential workflow."
+problem: "Membrane characterization workflows—surface wettability/SFE, wetting resistance (LEP), and pore size distribution (CFP)—are typically fragmented across proprietary instrument software and manual spreadsheets, making sequential run planning (SFE → LEP → CFP) and cross-instrument validation slow."
+methods: "Built a zero-dependency client-side workbench (HTML/CSS/JS + SVG) and four brand-neutral Python/Markdown AI skills (contact-angle-sfe, liquid-entry-pressure, capillary-flow-porometry, membrane-tri-correlation). Implemented six SFE models with Monte Carlo ± SD uncertainty propagation and standardized determinant (det') conditioning checks, replicate first-droplet LEP analysis with IAPWS thermal derating and reverse CFP pore-window estimation, Washburn CFP analysis with LOWESS smoothing, 2nd-derivative bubble point detection, multi-sample overlay (up to 5 curves), localStorage cohort persistence, and SVG + 300 DPI PNG export."
+results: "Delivers five sequential modules: (1) 01 WCA & SFE studio feeding θ ± SD and SFE into Stage 2, (2) 02 LEP analyzer with replicate CV% and reverse d_max search-window estimation for Stage 3, (3) 03 Porometry (CFP) multi-sample overlay and curve diagnostics, (4) 04 Correlation workspace with Franken parity fit, iso-LEP wetting safety contours, and Pearson heatmap, and (5) 05 Lab Tools (setup advisor, three physics simulators, troubleshooting finder, and operator quiz), with hardware-specific notes kept modularly separated."
+limitations: "Client-side models assume cylindrical pore throats (Washburn) and uniform pore-wall chemistry (Franken B factor); batch-specific experimental calibration remains necessary prior to publication."
+nextSteps: "Add native raw-file parsers for instrument export formats alongside customizable polymer/solvent preset libraries."
 links:
   - label: "Open Live Workbench"
     url: "https://muhammadasipi.github.io/membrane-workbench/"
