@@ -1,6 +1,6 @@
 ---
-title: "Membrane & Interface Characterization Workbench (WCA × LEP × CFP)"
-titleId: "Workbench Karakterisasi Membran & Antarmuka (WCA × LEP × CFP)"
+title: "Membrane Distillation Characterisation and Performance Virtual Workbench"
+titleId: "Workbench Virtual Karakterisasi dan Kinerja Distilasi Membran"
 order: 4
 status: "completed"
 summary: "Offline-first scientific web suite and modular AI agent skills unifying Water Contact Angle / Surface Free Energy (WCA & SFE), Liquid Entry Pressure (LEP), Capillary Flow Porometry (CFP), and tri-instrument correlation in a single sequential workflow."
@@ -22,7 +22,8 @@ links:
 - **Source Code & Agent Skills:** [github.com/muhammadasipi/membrane-workbench](https://github.com/muhammadasipi/membrane-workbench)
 
 ### Key Modules
-1. **Porometer 3G Analyzer:** Upload CSV/TXT wet & dry flow curves or explore built-in reference membranes (1.0 µm reference, Li-ion separator, Tech Note 49 hollow fiber, bimodal filter) to compute Bubble Point ($d_{\max}$), Mean Flow Pore (MFP), Minimum Pore (98%), Darcy permeability, and automated Section H.2 curve diagnostics.
-2. **FAMAS SFE & Wetting Studio:** Calculate Solid Surface Free Energy ($\gamma_S$) across OWRK, Owens–Wendt, Wu, Kitazaki–Hata, Acid–Base (vOCG), and Zisman models with `det'` conditioning checks and Sliding Method Type-B adhesive energy, then pass $(\gamma_L, \theta)$ directly to Porometer 3G.
-3. **LEP & Tri-Correlation Engine:** Fit the Franken geometric pore factor $B$ across multi-sample cohorts, inspect the $d_{\max} \times \theta$ iso-LEP wetting safety map, evaluate permeability–LEP trade-offs, and simulate water thermal derating ($20\text{–}90\,^\circ\text{C}$).
-4. **Live Simulators & SOP Wizard:** Interactive Capillary Flow Porometry pressure-sweep simulator, Liquid Entry Pressure (LEP) breakthrough simulator, Wenzel roughness/sliding tilt simulator, and ISO 19403 / Porometer 3G setup checklists.
+1. **01 WCA & SFE:** Compute Water Contact Angle ($\theta \pm \text{SD}$) and Surface Free Energy ($\gamma_S = \gamma^d + \gamma^p$, $\gamma^+/\gamma^-$) across six thermodynamic models (OWRK, Owens–Wendt, Wu, Kitazaki–Hata, Acid–Base vOCG, Zisman) with Monte Carlo $\pm\text{SD}$ uncertainty propagation and `det'` conditioning checks, then pass $\theta \pm \text{SD}$ and SFE to Stage 2.
+2. **02 LEP:** Analyze replicate first-droplet pressure readings (and optional pressure-vs-flux CSV logs) for Mean $\pm$ SD LEP, CV%, wetting safety factor, IAPWS water thermal derating ($20\text{–}90\,^\circ\text{C}$), and reverse-estimate the conservative CFP pore-size search window ($d_{\max,\text{est}}$).
+3. **03 Porometry (CFP):** Compute Bubble Point ($d_{\max}$), Mean Flow Pore (MFP), 98% Minimum Pore, Hagen–Poiseuille number distribution, and Darcy permeability with LOWESS smoothing, 2nd-derivative bubble point detection, multi-sample overlay (up to 5 curves), curve diagnostics, and SVG + 300 DPI PNG export.
+4. **04 Correlation (`WCA × LEP × CFP`):** Unify all three measurements in a persistent `localStorage` cohort workspace with Franken parity fitting ($\text{LEP} = -4 B \gamma_L \cos\theta / d_{\max}$), iso-LEP wetting safety contours, $6 \times 6$ Pearson correlation heatmap, and permeability–LEP trade-off analysis.
+5. **05 Lab Tools & 3D MD Cutaways:** Interactive pre-run Setup Advisor, three live physics simulators (Wenzel/Cassie & sliding tilt, LEP breakthrough, CFP sweep), interactive 3D Water Gap (WGMD) and Photothermal (PMD) cutaways, troubleshooting finder, and operator quiz.

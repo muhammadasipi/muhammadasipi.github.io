@@ -99,7 +99,7 @@ const articleSchemas = publications.map((pub) => {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="M Asipi Qostolani, membrane and materials researcher" />
+    <meta property="og:image:alt" content="M Asipi Qostolani, materials science graduate" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -220,13 +220,12 @@ const articleSchemas = publications.map((pub) => {
           });
         }
 
-        const waBtn = document.getElementById('whatsapp-btn');
-        if (waBtn) {
+        document.querySelectorAll('[data-action="whatsapp"]').forEach((waBtn) => {
           waBtn.addEventListener('click', () => {
             const num = atob(waBtn.getAttribute('data-encoded') || '');
             window.open('https://wa.me/' + num, '_blank', 'noopener,noreferrer');
           });
-        }
+        });
 
         let currentLang = localStorage.getItem('lang') === 'id' ? 'id' : 'en';
         const langBtn = document.getElementById('lang-toggle');
@@ -253,32 +252,29 @@ const articleSchemas = publications.map((pub) => {
           });
         }
 
-        const revealBtn = document.getElementById('reveal-email-btn');
-        const copyBtn = document.getElementById('copy-email-btn');
-        const emailDisplay = document.getElementById('email-display');
-
-        if (revealBtn) {
+        document.querySelectorAll('[data-action="reveal-email"]').forEach((revealBtn) => {
           revealBtn.addEventListener('click', () => {
             const decoded = atob(revealBtn.getAttribute('data-encoded') || '');
-            if (emailDisplay) {
-              emailDisplay.textContent = decoded;
-              emailDisplay.classList.remove('hidden');
-            }
+            document.querySelectorAll('[data-email-display]').forEach((el) => {
+              el.textContent = decoded;
+              el.classList.remove('hidden');
+            });
             window.location.href = 'mailto:' + decoded;
           });
-        }
+        });
 
-        if (copyBtn) {
+        document.querySelectorAll('[data-action="copy-email"]').forEach((copyBtn) => {
           copyBtn.addEventListener('click', async () => {
             const decoded = atob(copyBtn.getAttribute('data-encoded') || '');
             await navigator.clipboard.writeText(decoded);
             const dict = ui[currentLang] || ui.en;
-            copyBtn.textContent = dict['contact.copied'];
+            const label = copyBtn.querySelector('[data-i18n]') || copyBtn;
+            label.textContent = dict['contact.copied'];
             setTimeout(() => {
-              copyBtn.textContent = dict['contact.copyBtn'];
+              label.textContent = dict['contact.copyBtn'];
             }, 2000);
           });
-        }
+        });
 
         const form = document.getElementById('contact-form');
         const statusEl = document.getElementById('form-status');
