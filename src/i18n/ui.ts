@@ -30,13 +30,13 @@ export const ui = {
     'research.area2.title': 'Phase-Field Modeling of Membrane Formation',
     'research.area2.desc':
       'Phase-field simulations of polymer-solvent phase separation using Cahn-Hilliard and Flory-Huggins models to study how casting conditions govern pore structure and macrovoid growth.',
-    'research.area2.link': 'Project 01',
+    'research.area2.link': 'Projects 02 & 03',
     'research.area3.title': 'Membrane Characterization & Virtual MD',
     'research.area3.desc':
       'Linking surface wettability, liquid entry pressure, and pore size to membrane distillation behavior through open analysis tools and interactive virtual simulations.',
-    'research.area3.link': 'Project 02 (Workbench)',
+    'research.area3.link': 'Project 04 (Workbench)',
     'projects.heading': 'Featured Projects',
-    'projects.subtitle': 'Selected work from my graduate research, with methodology and model limitations stated.',
+    'projects.subtitle': 'Case studies will publish with full methodology, results, and explicit model limitations once finalized.',
     'projects.comingSoon': 'Details coming soon',
     'projects.readCaseStudy': 'Read case study',
     'projects.status.completed': 'Completed',
@@ -129,13 +129,13 @@ export const ui = {
     'research.area2.title': 'Pemodelan Phase-Field Pembentukan Membran',
     'research.area2.desc':
       'Simulasi phase-field pemisahan fasa polimer-pelarut menggunakan model Cahn-Hilliard dan Flory-Huggins untuk mempelajari pengaruh kondisi casting terhadap struktur pori dan pertumbuhan macrovoid.',
-    'research.area2.link': 'Proyek 01',
+    'research.area2.link': 'Proyek 02 & 03',
     'research.area3.title': 'Karakterisasi Membran & Simulasi Virtual MD',
     'research.area3.desc':
       'Menghubungkan sifat kebasahan permukaan, liquid entry pressure, dan ukuran pori dengan perilaku distilasi membran melalui perangkat analisis terbuka dan simulasi virtual interaktif.',
-    'research.area3.link': 'Proyek 02 (Workbench)',
+    'research.area3.link': 'Proyek 04 (Workbench)',
     'projects.heading': 'Proyek Utama',
-    'projects.subtitle': 'Karya pilihan dari riset pascasarjana saya, lengkap dengan metodologi dan batasan model.',
+    'projects.subtitle': 'Studi kasus akan diterbitkan beserta metodologi lengkap, hasil, dan batasan model setelah difinalisasi.',
     'projects.comingSoon': 'Detail segera hadir',
     'projects.readCaseStudy': 'Baca studi kasus',
     'projects.status.completed': 'Selesai',

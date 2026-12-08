@@ -9,9 +9,7 @@ import { ui } from '../i18n/ui';
 
 const t = ui.en;
 
-const projects = (await getCollection('projects'))
-  .filter((p) => p.data.summary || p.data.problem || p.data.methods || p.data.results || p.data.limitations)
-  .sort((a, b) => a.data.order - b.data.order);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const publications = (await getCollection('publications')).sort((a, b) => a.data.order - b.data.order);
 const notes = (await getCollection('notes')).filter((n) => !n.data.draft);
 
@@ -218,9 +216,9 @@ const otherTools = ['Git', 'Linux'];
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {projects.map((project, i) => (
-          <ProjectCard project={project} index={i} />
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {projects.map((project) => (
+          <ProjectCard project={project} />
         ))}
       </div>
     </div>
