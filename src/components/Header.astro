@@ -7,8 +7,8 @@ const { hasNotes = false } = Astro.props;
 const links = [
   { href: '/#about', key: 'nav.about', label: 'About' },
   { href: '/#research', key: 'nav.research', label: 'Research' },
-  { href: '/#projects', key: 'nav.projects', label: 'Projects' },
   { href: '/#publications', key: 'nav.publications', label: 'Publications' },
+  { href: '/#projects', key: 'nav.projects', label: 'Projects' },
   { href: '/#skills', key: 'nav.skills', label: 'Skills' },
   ...(hasNotes ? [{ href: '/notes', key: 'nav.notes', label: 'Notes' }] : []),
   { href: '/#contact', key: 'nav.contact', label: 'Contact' },

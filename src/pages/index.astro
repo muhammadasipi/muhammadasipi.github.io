@@ -9,7 +9,9 @@ import { ui } from '../i18n/ui';
 
 const t = ui.en;
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = (await getCollection('projects'))
+  .filter((p) => p.data.summary || p.data.problem || p.data.methods || p.data.results || p.data.limitations)
+  .sort((a, b) => a.data.order - b.data.order);
 const publications = (await getCollection('publications')).sort((a, b) => a.data.order - b.data.order);
 const notes = (await getCollection('notes')).filter((n) => !n.data.draft);
 
@@ -84,7 +86,7 @@ const otherTools = ['Git', 'Linux'];
             <div>
               <dt data-i18n="about.meta.languagesLabel" class="font-mono text-xs text-muted">Languages</dt>
               <dd data-i18n="about.meta.languagesValue" class="mt-1 text-ink">
-                Indonesian (Native), English (Fluent)
+                Indonesian (Native), English (Proficient), Arabic (Proficient)
               </dd>
             </div>
           </dl>
@@ -117,7 +119,7 @@ const otherTools = ['Git', 'Linux'];
               </p>
             </div>
             <div class="mt-5 border-t border-border/70 pt-3">
-              <a href={area.href} class="inline-flex items-center gap-1 font-mono text-xs text-accent hover:underline">
+              <a href={area.href} class="inline-flex min-h-[44px] items-center gap-1 font-mono text-xs text-accent hover:underline">
                 <span data-i18n={`research.${area.key}.link`}>
                   {t[`research.${area.key}.link` as keyof typeof t]}
                 </span>
@@ -125,23 +127,6 @@ const otherTools = ['Git', 'Linux'];
               </a>
             </div>
           </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section id="projects" class="border-b border-border py-14 sm:py-16">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6">
-      <div class="reveal mb-8 max-w-[65ch]">
-        <h2 data-i18n="projects.heading" class="font-sans text-2xl font-semibold tracking-tight text-ink">Featured Projects</h2>
-        <p data-i18n="projects.subtitle" class="mt-2 text-sm text-muted">
-          Case studies will publish with full methodology, results, and explicit model limitations once finalized.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {projects.map((project) => (
-          <ProjectCard project={project} />
         ))}
       </div>
     </div>
@@ -178,43 +163,6 @@ const otherTools = ['Git', 'Linux'];
           </p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section id="skills" class="border-b border-border py-14 sm:py-16">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6">
-      <div class="reveal mb-8">
-        <h2 data-i18n="skills.heading" class="font-sans text-2xl font-semibold tracking-tight text-ink">Technical Capabilities</h2>
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {coreSkills.map((skill) => (
-          <div class="reveal flex flex-col rounded border border-border bg-elevated p-6">
-            <h3 data-i18n={`${skill.key}.title`} class="font-sans text-lg font-semibold leading-snug tracking-tight text-ink">
-              {t[`${skill.key}.title` as keyof typeof t]}
-            </h3>
-            <p data-i18n={`${skill.key}.desc`} class="mt-2 text-sm leading-relaxed text-muted">
-              {t[`${skill.key}.desc` as keyof typeof t]}
-            </p>
-            <p class="mt-4 font-mono text-xs leading-relaxed text-ink">
-              {skill.items.join(' · ')}
-            </p>
-            {skill.link && (
-              <a
-                href={skill.link.href}
-                class="mt-auto inline-flex min-h-[44px] items-end gap-1 pt-4 font-mono text-xs font-medium text-accent hover:underline"
-              >
-                <span data-i18n={skill.link.key}>{t[skill.link.key as keyof typeof t]}</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <p class="mt-6 font-mono text-xs text-muted">
-        <span data-i18n="skills.tools">Also</span>: {otherTools.join(' · ')}
-      </p>
     </div>
   </section>
 
@@ -258,6 +206,60 @@ const otherTools = ['Git', 'Linux'];
 
         </div>
       </div>
+    </div>
+  </section>
+
+  <section id="projects" class="border-b border-border py-14 sm:py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="reveal mb-8 max-w-[65ch]">
+        <h2 data-i18n="projects.heading" class="font-sans text-2xl font-semibold tracking-tight text-ink">Featured Projects</h2>
+        <p data-i18n="projects.subtitle" class="mt-2 text-sm text-muted">
+          {t['projects.subtitle']}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {projects.map((project, i) => (
+          <ProjectCard project={project} index={i} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" class="border-b border-border py-14 sm:py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="reveal mb-8">
+        <h2 data-i18n="skills.heading" class="font-sans text-2xl font-semibold tracking-tight text-ink">Technical Capabilities</h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {coreSkills.map((skill) => (
+          <div class="reveal flex flex-col rounded border border-border bg-elevated p-6">
+            <h3 data-i18n={`${skill.key}.title`} class="font-sans text-lg font-semibold leading-snug tracking-tight text-ink">
+              {t[`${skill.key}.title` as keyof typeof t]}
+            </h3>
+            <p data-i18n={`${skill.key}.desc`} class="mt-2 text-sm leading-relaxed text-muted">
+              {t[`${skill.key}.desc` as keyof typeof t]}
+            </p>
+            <p class="mt-4 font-mono text-xs leading-relaxed text-ink">
+              {skill.items.join(' · ')}
+            </p>
+            {skill.link && (
+              <a
+                href={skill.link.href}
+                class="mt-auto inline-flex min-h-[44px] items-end gap-1 pt-4 font-mono text-xs font-medium text-accent hover:underline"
+              >
+                <span data-i18n={skill.link.key}>{t[skill.link.key as keyof typeof t]}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <p class="mt-6 font-mono text-xs text-muted">
+        <span data-i18n="skills.tools">Also</span>: {otherTools.join(' · ')}
+      </p>
     </div>
   </section>
 

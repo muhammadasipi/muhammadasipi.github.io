@@ -69,7 +69,7 @@ const authorParts = data.authors ? data.authors.split(', ') : [];
             <dt data-i18n="publications.doiLabel" class="inline font-mono text-xs text-muted">DOI</dt>:
             <dd class="inline font-mono text-xs text-ink">
               {data.doi ? (
-                <a href={`https://doi.org/${data.doi}`} target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">
+                <a href={`https://doi.org/${data.doi}`} target="_blank" rel="noopener noreferrer" class="-my-3 inline-block py-3 text-accent hover:underline">
                   {data.doi}
                 </a>
               ) : (
