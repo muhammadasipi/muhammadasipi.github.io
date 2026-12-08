@@ -14,9 +14,9 @@ const publications = (await getCollection('publications')).sort((a, b) => a.data
 const notes = (await getCollection('notes')).filter((n) => !n.data.draft);
 
 const researchAreas = [
-  { key: 'area1', href: '#publications' },
-  { key: 'area2', href: '/projects/02-nips-pvdf-phase-field' },
-  { key: 'area3', href: '/projects/04-membrane-interface-workbench' },
+  { key: 'area1', code: '01', href: '#publications' },
+  { key: 'area2', code: '02', href: '/projects/02-nips-pvdf-phase-field' },
+  { key: 'area3', code: '03', href: '/projects/04-membrane-interface-workbench' },
 ];
 
 const coreSkills = [
@@ -106,8 +106,8 @@ const otherTools = ['Git', 'Linux'];
         {researchAreas.map((area) => (
           <div class="reveal flex flex-col justify-between rounded border border-border bg-elevated p-6">
             <div>
-              <span data-i18n={`research.${area.key}.step`} class="font-mono text-xs uppercase tracking-wider text-accent">
-                {t[`research.${area.key}.step` as keyof typeof t]}
+              <span class="font-mono text-xs text-accent">
+                {area.code}
               </span>
               <h3 data-i18n={`research.${area.key}.title`} class="mt-2 font-sans text-lg font-semibold tracking-tight text-ink">
                 {t[`research.${area.key}.title` as keyof typeof t]}
@@ -245,13 +245,13 @@ const otherTools = ['Git', 'Linux'];
             <li>
               <span class="absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full border border-accent bg-surface"></span>
               <h3 data-i18n="education.bs.degree" class="font-sans text-lg font-semibold tracking-tight text-ink">
-                Bachelor's Degree in Physics (Materials Physics Specialization)
+                BS in Physics (Materials Physics Specialization)
               </h3>
               <p data-i18n="education.bs.inst" class="mt-1 text-sm text-ink">
                 UIN Sunan Gunung Djati Bandung
               </p>
               <p data-i18n="education.bs.meta" class="mt-1 font-mono text-xs text-muted">
-                Graduation Year: 2020
+                Graduation Year: 2020 | Advisor: Dr. Hasniah Aliah
               </p>
             </li>
           </ol>
