@@ -103,32 +103,32 @@ const edges = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 6], [0, 7], [1, 7], [
 </section>
 
 <script>
-  // Background: a schematic of membrane distillation. Hot-side vapour molecules
-  // (small dots) cross a hydrophobic membrane through its directional pores
-  // (horizontal channels), while liquid droplets (rings) are rejected at the
-  // surface and never enter. Purely illustrative, not a quantitative model.
-  // Pauses when off-screen or hidden, and is a still frame when the visitor
-  // prefers reduced motion. The static SVG network is the no-JS fallback.
+  // Background: a schematic cross-section of a membrane forming by non-solvent
+  // induced phase separation (NIPS). A dense skin sits at the right edge, finger-like
+  // macrovoids grow into the film from it, and a sponge-like pore layer fills in behind.
+  // The growth plays once (about 6 s) and then rests as a still image, so it costs
+  // nothing afterwards. Illustrative only, not a quantitative model. With reduced motion
+  // the finished image is drawn at once. The static SVG network is the no-JS fallback.
   const canvas = document.getElementById('membrane-canvas') as HTMLCanvasElement | null;
   const host = canvas ? canvas.parentElement : null;
   const ctx = canvas ? canvas.getContext('2d') : null;
 
   if (canvas && host && ctx) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DURATION = 6000; // ms until the structure is fully grown
 
-    type Dot = { x: number; y: number; vx: number; vy: number; r: number; liquid: boolean; fade: number };
+    type Finger = { y: number; w: number; len: number; delay: number; sway: number };
+    type Pore = { x: number; y: number; r: number; delay: number };
 
     let w = 0;
     let h = 0;
-    let dpr = 1;
-    let memX = 0; // left edge of the membrane
-    let MEM_T = 44; // membrane thickness (CSS px)
-    const ROW = 26; // pitch of the pore channels
-    const PORE_H = 10; // height of an open pore channel
-    let channels: number[] = []; // y-centres of open pores
-    let dots: Dot[] = [];
+    let fingers: Finger[] = [];
+    let pores: Pore[] = [];
+    let skinX = 0;
+    const SKIN_T = 10;
     let raf = 0;
-    let inView = true;
+    let t0 = 0;
+    let done = false;
     let col = { acc: [15, 76, 129], ink: [15, 23, 42], dark: false };
 
     function readColors() {
@@ -144,139 +144,109 @@ const edges = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 6], [0, 7], [1, 7], [
       };
     }
 
-    function rnd(a: number, b: number) {
-      return a + Math.random() * (b - a);
-    }
-
-    function spawn(d: Dot, anywhere: boolean) {
-      d.liquid = Math.random() < 0.16;
-      d.r = d.liquid ? rnd(4.5, 6.5) : rnd(1.6, 2.6);
-      d.x = anywhere ? rnd(0, memX - 6) : rnd(-20, 0);
-      d.y = rnd(0, h);
-      const speed = d.liquid ? 0.18 : 0.55;
-      d.vx = rnd(0.2, 1) * speed;
-      d.vy = rnd(-1, 1) * speed;
-      d.fade = 1;
+    // Deterministic pseudo-random numbers, so the structure is the same after a resize
+    function rng(seed: number) {
+      return () => {
+        seed |= 0;
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
     }
 
     function layout() {
       const rect = host!.getBoundingClientRect();
       w = Math.max(1, Math.round(rect.width));
       h = Math.max(1, Math.round(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas!.width = Math.round(w * dpr);
       canvas!.height = Math.round(h * dpr);
       canvas!.style.width = w + 'px';
       canvas!.style.height = h + 'px';
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      MEM_T = w < 700 ? 18 : 44;
-      memX = w < 700 ? w - MEM_T - 6 : Math.round(w * 0.74);
-      channels = [];
-      for (let y = ROW / 2, i = 0; y < h; y += ROW, i++) {
-        // most rows are open pores; a few are blocked, so the film looks irregular
-        if ((i * 7 + 3) % 5 !== 0) channels.push(y);
+      const rand = rng(7);
+      const small = w < 700;
+      skinX = w - (small ? 14 : 30) - SKIN_T;
+      const reach = Math.min(w * (small ? 0.4 : 0.25), 340); // how far the fingers can grow
+
+      const pitch = small ? 34 : 40;
+      fingers = [];
+      for (let y = pitch / 2; y < h; y += pitch) {
+        fingers.push({
+          y: y + (rand() - 0.5) * 8,
+          w: pitch * (0.42 + rand() * 0.28),
+          len: reach * (0.4 + rand() * 0.6),
+          delay: rand() * 0.4,
+          sway: (rand() - 0.5) * 10,
+        });
       }
-      const count = Math.round(Math.min(110, Math.max(36, (w * h) / 9000)));
-      dots = Array.from({ length: count }, () => {
-        const d = { x: 0, y: 0, vx: 0, vy: 0, r: 2, liquid: false, fade: 1 };
-        spawn(d, true);
-        return d;
-      });
-    }
-
-    function inPore(y: number, r: number) {
-      for (const c of channels) if (Math.abs(y - c) < PORE_H / 2 - r * 0.4) return true;
-      return false;
-    }
-
-    function step() {
-      for (const d of dots) {
-        // Brownian kick plus a weak drift from hot (left) to cold (right)
-        d.vx += rnd(-0.05, 0.05) + (d.liquid ? 0 : 0.012);
-        d.vy += rnd(-0.06, 0.06);
-        const max = d.liquid ? 0.4 : 1.3;
-        d.vx = Math.max(-max, Math.min(max, d.vx));
-        d.vy = Math.max(-max, Math.min(max, d.vy));
-        let nx = d.x + d.vx;
-        let ny = d.y + d.vy;
-
-        if (ny < 0 || ny > h) {
-          d.vy = -d.vy;
-          ny = Math.max(0, Math.min(h, ny));
-        }
-        const inWall = nx + d.r > memX && nx - d.r < memX + MEM_T;
-        if (inWall) {
-          // Droplets are rejected; vapour only passes where there is a pore.
-          if (d.liquid || !inPore(ny, d.r)) {
-            if (d.x < memX) nx = memX - d.r - 0.5;
-            else nx = memX + MEM_T + d.r + 0.5;
-            d.vx = -d.vx * 0.9;
-          } else {
-            d.vy *= 0.6; // channelled along the pore
-          }
-        }
-        if (nx < memX - 2 && d.liquid && nx < -10) nx = -10;
-        d.x = nx;
-        d.y = ny;
-
-        // Cold side: vapour condenses and fades, then a new molecule starts on the hot side
-        if (!d.liquid && d.x > memX + MEM_T + 8) {
-          d.fade -= 0.008;
-          if (d.fade <= 0 || d.x > w + 10) spawn(d, false);
-        }
-        if (d.liquid && d.x < -12) spawn(d, false);
-        if (d.x > w + 10) spawn(d, false);
+      pores = [];
+      const n = small ? 60 : 130;
+      for (let k = 0; k < n; k++) {
+        pores.push({
+          x: skinX - reach * (0.7 + rand() * 0.45),
+          y: rand() * h,
+          r: 1.6 + rand() * 3.4,
+          delay: 0.55 + rand() * 0.4,
+        });
       }
     }
 
-    function draw() {
+    const ease = (p: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
+
+    function draw(t: number) {
+      // t: 0..1 progress of the whole growth
       ctx!.clearRect(0, 0, w, h);
       const [ar, ag, ab] = col.acc;
       const [ir, ig, ib] = col.ink;
-      const wallA = col.dark ? 0.26 : 0.16;
 
-      // membrane: a solid polymer film with open pore channels punched through it
-      ctx!.fillStyle = `rgba(${ir},${ig},${ib},${wallA})`;
-      ctx!.beginPath();
-      ctx!.roundRect(memX, -4, MEM_T, h + 8, 6);
-      ctx!.fill();
-      ctx!.globalCompositeOperation = 'destination-out';
-      ctx!.fillStyle = '#000';
-      for (const c of channels) {
+      // sponge-like pores, appearing late
+      for (const p of pores) {
+        const a = ease((t - p.delay) / 0.3) * (col.dark ? 0.32 : 0.28);
+        if (a <= 0) continue;
+        ctx!.strokeStyle = `rgba(${ar},${ag},${ab},${a})`;
+        ctx!.lineWidth = 1.2;
         ctx!.beginPath();
-        ctx!.roundRect(memX - 1, c - PORE_H / 2, MEM_T + 2, PORE_H, PORE_H / 2);
+        ctx!.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx!.stroke();
+      }
+
+      // finger-like macrovoids growing from the skin towards the left
+      for (const f of fingers) {
+        const g = ease((t - f.delay) / 0.6);
+        if (g <= 0) continue;
+        const len = f.len * g;
+        const rt = f.w * 0.28;
+        const tipY = f.y + f.sway * g;
+        ctx!.beginPath();
+        ctx!.moveTo(skinX, f.y - f.w / 2);
+        ctx!.lineTo(skinX - len + rt, tipY - rt);
+        ctx!.arc(skinX - len + rt, tipY, rt, -Math.PI / 2, Math.PI / 2, true);
+        ctx!.lineTo(skinX, f.y + f.w / 2);
+        ctx!.closePath();
+        ctx!.fillStyle = `rgba(${ar},${ag},${ab},${col.dark ? 0.12 : 0.09})`;
         ctx!.fill();
+        ctx!.strokeStyle = `rgba(${ar},${ag},${ab},${col.dark ? 0.4 : 0.34})`;
+        ctx!.lineWidth = 1.2;
+        ctx!.stroke();
       }
-      ctx!.globalCompositeOperation = 'source-over';
 
-      for (const d of dots) {
-        const a = (d.liquid ? 0.34 : 0.42) * Math.max(0, d.fade);
-        if (d.liquid) {
-          ctx!.strokeStyle = `rgba(${ar},${ag},${ab},${a})`;
-          ctx!.lineWidth = 1.4;
-          ctx!.beginPath();
-          ctx!.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx!.stroke();
-        } else {
-          ctx!.fillStyle = `rgba(${ar},${ag},${ab},${a})`;
-          ctx!.beginPath();
-          ctx!.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx!.fill();
-        }
-      }
+      // dense skin layer
+      ctx!.fillStyle = `rgba(${ir},${ig},${ib},${col.dark ? 0.26 : 0.16})`;
+      ctx!.beginPath();
+      ctx!.roundRect(skinX, -4, SKIN_T, h + 8, 4);
+      ctx!.fill();
     }
 
-    function frame() {
+    function frame(now: number) {
       raf = 0;
-      if (!inView || document.hidden) return;
-      step();
-      draw();
-      raf = requestAnimationFrame(frame);
-    }
-
-    function start() {
-      if (!raf && !reduceMotion) raf = requestAnimationFrame(frame);
+      if (!t0) t0 = now;
+      const t = Math.min(1, (now - t0) / DURATION);
+      draw(t);
+      if (t < 1) raf = requestAnimationFrame(frame);
+      else done = true;
     }
 
     readColors();
@@ -284,35 +254,25 @@ const edges = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 6], [0, 7], [1, 7], [
     document.documentElement.classList.add('hero-anim');
 
     if (reduceMotion) {
-      for (let i = 0; i < 240; i++) step();
-      draw();
+      done = true;
+      draw(1);
     } else {
-      start();
+      raf = requestAnimationFrame(frame);
     }
 
     let lastW = w;
     new ResizeObserver(() => {
-      const nw = Math.round(host.getBoundingClientRect().width);
-      if (Math.abs(nw - lastW) < 2 && Math.abs(host.getBoundingClientRect().height - h) < 2) return;
-      lastW = nw;
+      const r = host.getBoundingClientRect();
+      if (Math.abs(r.width - lastW) < 2 && Math.abs(r.height - h) < 2) return;
+      lastW = r.width;
       layout();
-      if (reduceMotion) {
-        for (let i = 0; i < 240; i++) step();
-        draw();
-      }
+      if (done) draw(1);
     }).observe(host);
-
-    new IntersectionObserver((entries) => {
-      inView = entries[0].isIntersecting;
-      if (inView) start();
-    }).observe(host);
-
-    document.addEventListener('visibilitychange', start);
 
     // Recolour when the theme is toggled
     new MutationObserver(() => {
       readColors();
-      if (reduceMotion) draw();
+      if (done) draw(1);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
 </script>
