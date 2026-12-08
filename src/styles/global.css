@@ -24,7 +24,7 @@
   html {
     background-color: var(--color-surface);
     color: var(--color-ink);
-    font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
     line-height: 1.65;
     scroll-behavior: smooth;
   }
@@ -44,11 +44,6 @@
 
   body {
     overflow-x: hidden;
-  }
-
-  /* Crimson Pro has a smaller x-height; this evens out apparent size next to the sans body. */
-  .font-serif {
-    font-size-adjust: 0.47;
   }
 
   section[id] {
