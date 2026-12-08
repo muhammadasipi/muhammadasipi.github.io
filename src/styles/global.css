@@ -121,6 +121,11 @@ html.theme-anim *::after {
   }
 }
 
+/* Hero: the membrane canvas replaces the static network once it runs */
+html.hero-anim #hero-network {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.js .reveal:not(.is-visible) {
     opacity: 1;
