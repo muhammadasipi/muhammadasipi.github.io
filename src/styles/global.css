@@ -10,6 +10,7 @@
     --color-muted: #475569;
     --color-accent: #0f4c81;
     --color-border: #cbd5e1;
+    --color-warm: #b45309;
   }
 
   html.dark {
@@ -19,6 +20,7 @@
     --color-muted: #94a3b8;
     --color-accent: #38bdf8;
     --color-border: #1e293b;
+    --color-warm: #fbbf24;
   }
 
   html {
