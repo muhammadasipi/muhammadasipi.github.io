@@ -14,10 +14,9 @@ const publications = (await getCollection('publications')).sort((a, b) => a.data
 const notes = (await getCollection('notes')).filter((n) => !n.data.draft);
 
 const researchAreas = [
-  { key: 'area1', code: '01' },
-  { key: 'area2', code: '02' },
-  { key: 'area3', code: '03' },
-  { key: 'area4', code: '04' },
+  { key: 'area1', href: '#publications' },
+  { key: 'area2', href: '/projects/02-nips-pvdf-phase-field' },
+  { key: 'area3', href: '/projects/04-membrane-interface-workbench' },
 ];
 
 const coreSkills = [
@@ -96,23 +95,35 @@ const otherTools = ['Git', 'Linux'];
 
   <section id="research" class="border-b border-border py-14 sm:py-16">
     <div class="mx-auto max-w-5xl px-4 sm:px-6">
-      <div class="reveal mb-8 max-w-[65ch]">
+      <div class="reveal mb-8 max-w-[68ch]">
         <h2 data-i18n="research.heading" class="font-sans text-2xl font-semibold tracking-tight text-ink">Research Directions</h2>
-        <p data-i18n="research.subtitle" class="mt-2 text-sm text-muted">
-          Current scientific focus areas across membrane engineering and computational modeling.
+        <p data-i18n="research.subtitle" class="mt-2 text-base leading-relaxed text-muted">
+          {t['research.subtitle']}
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         {researchAreas.map((area) => (
-          <div class="reveal rounded border border-border bg-elevated p-6">
-            <span class="font-mono text-xs text-accent">{area.code}</span>
-            <h3 data-i18n={`research.${area.key}.title`} class="mt-2 font-sans text-lg font-semibold tracking-tight text-ink">
-              {t[`research.${area.key}.title` as keyof typeof t]}
-            </h3>
-            <p data-i18n={`research.${area.key}.desc`} class="mt-2 text-sm leading-relaxed text-muted">
-              {t[`research.${area.key}.desc` as keyof typeof t]}
-            </p>
+          <div class="reveal flex flex-col justify-between rounded border border-border bg-elevated p-6">
+            <div>
+              <span data-i18n={`research.${area.key}.step`} class="font-mono text-xs uppercase tracking-wider text-accent">
+                {t[`research.${area.key}.step` as keyof typeof t]}
+              </span>
+              <h3 data-i18n={`research.${area.key}.title`} class="mt-2 font-sans text-lg font-semibold tracking-tight text-ink">
+                {t[`research.${area.key}.title` as keyof typeof t]}
+              </h3>
+              <p data-i18n={`research.${area.key}.desc`} class="mt-2 text-sm leading-relaxed text-muted">
+                {t[`research.${area.key}.desc` as keyof typeof t]}
+              </p>
+            </div>
+            <div class="mt-5 border-t border-border/70 pt-3">
+              <a href={area.href} class="inline-flex items-center gap-1 font-mono text-xs text-accent hover:underline">
+                <span data-i18n={`research.${area.key}.link`}>
+                  {t[`research.${area.key}.link` as keyof typeof t]}
+                </span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
           </div>
         ))}
       </div>
