@@ -3,9 +3,10 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  index?: number;
 }
 
-const { project } = Astro.props;
+const { project, index } = Astro.props;
 const { data, slug } = project;
 const hasDetails = Boolean(
   data.summary || data.problem || data.methods || data.results || data.limitations
@@ -22,7 +23,7 @@ const hasDetails = Boolean(
   <div>
     <div class="mb-4 flex items-center justify-between gap-3">
       <span class="font-mono text-xs text-muted">
-        0{data.order}
+        {String((index ?? data.order - 1) + 1).padStart(2, '0')}
       </span>
       {hasDetails && data.status ? (
         <span
@@ -70,7 +71,7 @@ const hasDetails = Boolean(
           href={data.links[0].url}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-[36px] items-center rounded border border-accent/50 px-3 py-1 font-mono text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white"
+          class="inline-flex min-h-[44px] items-center rounded border border-accent/50 px-3 py-1 font-mono text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white"
         >
           {data.links[0].label} &nearr;
         </a>
