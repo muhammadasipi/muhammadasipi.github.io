@@ -121,11 +121,6 @@ html.theme-anim *::after {
   }
 }
 
-/* Hero: the phase-separation canvas replaces the static network once it runs */
-html.phase-bg #hero-network {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html.js .reveal:not(.is-visible) {
     opacity: 1;
