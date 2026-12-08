@@ -11,6 +11,7 @@ export default {
         muted: 'var(--color-muted)',
         accent: 'var(--color-accent)',
         border: 'var(--color-border)',
+        warm: 'var(--color-warm)',
       },
       fontFamily: {
         sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'sans-serif'],
