@@ -57,7 +57,7 @@ const hasDetails = Boolean(
   </div>
 
   {hasDetails && (
-    <div class="mt-6 border-t border-border pt-4">
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
       <a
         href={`/projects/${slug}`}
         data-i18n="projects.readCaseStudy"
@@ -65,6 +65,16 @@ const hasDetails = Boolean(
       >
         Read case study &rarr;
       </a>
+      {data.links?.[0] && (
+        <a
+          href={data.links[0].url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[36px] items-center rounded border border-accent/50 px-3 py-1 font-mono text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white"
+        >
+          {data.links[0].label} &nearr;
+        </a>
+      )}
     </div>
   )}
 </article>
